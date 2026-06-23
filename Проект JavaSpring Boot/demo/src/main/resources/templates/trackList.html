@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление треками</title>
+    <link rel="stylesheet" th:href="@{/tracks.css}">
+    <script>
+        function formatDuration(duration) {
+            let minutes = Math.floor(duration);
+            let seconds = Math.round((duration - minutes) * 100);
+            if (seconds >= 60) {
+                minutes += Math.floor(seconds / 60);
+                seconds = seconds % 60;
+            }
+            return minutes + ":" + (seconds < 10 ? "0" + seconds : seconds);
+        }
+
+        function confirmDelete(trackTitle) {
+            return confirm('Удалить трек "' + trackTitle + '"?');
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+    <h1>Управление треками</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks" class="active">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить новый трек</h2>
+        <form method="post" action="/tracks/add" class="form-section">
+            <div class="form-group">
+                <label for="title">Название:</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Длительность (минуты):</label>
+                <input type="number" id="duration" name="duration" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="audioUrl">URL аудио:</label>
+                <input type="url" id="audioUrl" name="audioUrl">
+            </div>
+
+            <div class="form-group">
+                <label for="coverUrl">URL обложки:</label>
+                <input type="url" id="coverUrl" name="coverUrl">
+            </div>
+
+            <div class="form-group">
+                <label for="lyricId">Текст песни (необязательно):</label>
+                <select id="lyricId" name="lyricId">
+                    <option value="">-- Без текста --</option>
+                    <option th:each="lyric : ${lyrics}"
+                            th:value="${lyric.id}"
+                            th:text="${lyric.nameText} + ' (' + lyric.artistName + ')'">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="releaseDate">Дата релиза:</label>
+                <input type="date" id="releaseDate" name="releaseDate">
+            </div>
+
+            <div class="form-group">
+                <label for="artistIds">Артисты:</label>
+                <select id="artistIds" name="artistIds" multiple size="6">
+                    <option th:each="artist : ${artists}"
+                            th:value="${artist.id}"
+                            th:text="${artist.name}">
+                    </option>
+                </select>
+                <small>Удерживайте Ctrl (или Cmd на Mac) для выбора нескольких артистов</small>
+            </div>
+
+            <div class="form-group">
+                <label for="genreIds">Жанры:</label>
+                <select id="genreIds" name="genreIds" multiple size="6">
+                    <option th:each="genre : ${genres}"
+                            th:value="${genre.id}"
+                            th:text="${genre.name}">
+                    </option>
+                </select>
+                <small>Удерживайте Ctrl (или Cmd на Mac) для выбора нескольких жанров</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">Сохранить</button>
+                <a href="/tracks" class="btn-cancel">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/tracks/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/tracks/search/title">
+                <input type="text" name="title" placeholder="Поиск по названию">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/tracks" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="tracks-grid">
+        <div th:each="track : ${tracks}" class="track-card">
+            <div class="track-cover">
+                <img th:src="${track.coverUrl != null && !track.coverUrl.isEmpty() ? track.coverUrl : 'https://via.placeholder.com/200'}"
+                     alt="Cover" class="cover-image">
+            </div>
+            <div class="track-info">
+                <div class="track-header">
+                    <span class="track-id-badge">ID: [[${track.id}]]</span>
+                    <h3 class="track-title">[[${track.title}]]</h3>
+                </div>
+
+                <div class="track-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Длительность:</span>
+                        <span class="detail-value" th:text="${#numbers.formatDecimal(track.duration, 1, 2) + ' мин'}"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Дата релиза:</span>
+                        <span class="detail-value" th:text="${track.releaseDate}"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Артисты:</span>
+                        <span class="detail-value">
+            <span th:each="artist, iterStat : ${track.artists}">
+                <span th:text="${artist.name}"></span><span th:unless="${iterStat.last}">, </span>
+            </span>
+            <span th:if="${track.artists.isEmpty()}">Не указаны</span>
+        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Жанры:</span>
+                        <span class="detail-value">
+            <span th:each="genre, iterStat : ${track.genres}">
+                <span th:text="${genre.name}"></span><span th:unless="${iterStat.last}">, </span>
+            </span>
+            <span th:if="${track.genres.isEmpty()}">Не указаны</span>
+        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Текст песни:</span>
+                        <span class="detail-value" th:text="${track.lyric != null ? track.lyric.nameText : 'Не указан'}"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Аудио:</span>
+                        <span class="detail-value">
+            <a th:href="${track.audioUrl}" target="_blank" th:if="${track.audioUrl != null && track.audioUrl != 'Не указано' && !track.audioUrl.isEmpty()}" class="audio-link">Слушать</a>
+            <span th:unless="${track.audioUrl != null && track.audioUrl != 'Не указано' && !track.audioUrl.isEmpty()}">Не указано</span>
+        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Создан:</span>
+                        <span class="detail-value" th:text="${#temporals.format(track.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="track-actions">
+                <a th:href="@{/tracks/edit/{id}(id=${track.id})}" class="btn-edit">Редактировать</a>
+
+                <form method="post" th:action="@{/tracks/delete/{id}(id=${track.id})}" style="display: inline;"
+                      th:data-title="${track.title}"
+                      onsubmit="return confirmDelete(this.getAttribute('data-title'));">
+                    <button type="submit" class="btn-delete">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${tracks.isEmpty()}" class="empty-state">
+        <p class="empty-text">Треки не найдены</p>
+        <p class="empty-hint">Добавьте новый трек с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/tracks(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/tracks(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] треков</div>
+    </div>
+</div>
+</body>
+</html>

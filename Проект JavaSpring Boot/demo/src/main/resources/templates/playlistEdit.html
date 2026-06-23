@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование плейлиста</title>
+    <link rel="stylesheet" th:href="@{/playlists.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование плейлиста</h1>
+
+    <form method="post" action="/playlists/update">
+        <input type="hidden" name="id" th:value="${playlist.id}">
+
+        <div class="form-group">
+            <label>Тип плейлиста:</label>
+            <select name="playlistType" required>
+                <option th:each="type : ${playlistTypes}"
+                        th:value="${type}"
+                        th:text="${type.value}"
+                        th:selected="${type == playlist.playlistType}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Название:</label>
+            <input type="text" name="name" th:value="${playlist.name}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Описание:</label>
+            <textarea name="description" rows="4" th:text="${playlist.description}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>URL обложки:</label>
+            <input type="url" name="coverUrl" th:value="${playlist.coverUrl}">
+        </div>
+
+        <div class="form-group">
+            <label>ID пользователя:</label>
+            <input type="number" name="userId" th:value="${playlist.user != null ? playlist.user.id : ''}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Дата релиза:</label>
+            <input type="date" name="releaseDate" th:value="${playlist.releaseDate}">
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="isPublic" th:checked="${playlist.isPublic}" value="true"> Публичный плейлист
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">Сохранить</button>
+            <a href="/playlists" class="btn-cancel">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

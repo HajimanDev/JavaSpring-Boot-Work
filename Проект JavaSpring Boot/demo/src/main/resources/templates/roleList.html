@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление ролями</title>
+    <link rel="stylesheet" th:href="@{/roles.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Управление ролями</h1>
+
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles" class="active">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+
+
+    </div>
+
+    <!-- Сообщения об успехе/ошибке -->
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- Форма добавления роли -->
+    <div class="form-section">
+        <h2>Добавить новую роль</h2>
+        <form method="post" action="/roles/add" class="form-inline">
+            <input type="text" name="name" placeholder="Название роли" required>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <!-- Поиск -->
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/roles/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/roles/search/name">
+                <input type="text" name="name" placeholder="Поиск по названию">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/roles" class="btn-clear">Очистить поиск</a>
+    </div>
+
+    <!-- Результат поиска -->
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <!-- Список ролей -->
+    <div class="roles-grid">
+        <div th:each="role : ${roles}" class="role-card">
+            <div class="role-header">
+                <span class="role-id-badge">ID: [[${role.id}]]</span>
+                <h3 class="role-name">[[${role.name}]]</h3>
+            </div>
+            <div class="role-body">
+                <div class="role-info">
+                    <div class="info-row">
+                        <span class="info-label">Название:</span>
+                        <span class="info-value">[[${role.name}]]</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Тип:</span>
+                        <span class="info-value" th:if="${role.id == 1}">Системная (Администратор)</span>
+                        <span class="info-value" th:if="${role.id == 2}">Системная (Пользователь)</span>
+                        <span class="info-value" th:if="${role.id > 2}">Пользовательская</span>
+                    </div>
+                </div>
+            </div>
+            <div class="role-actions" th:if="${role.id > 2}">
+                <a th:href="@{/roles/edit/{id}(id=${role.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/roles/delete/{id}(id=${role.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить роль \'' + [[${role.name}]] + '\'?')">Удалить</button>
+                </form>
+            </div>
+            <div class="role-actions" th:if="${role.id <= 2}">
+                <span class="system-role-badge">Системная роль</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Пустое состояние -->
+    <div th:if="${roles.empty}" class="empty-state">
+        <p class="empty-text">Роли не найдены</p>
+        <p class="empty-hint">Добавьте новую роль с помощью формы выше</p>
+    </div>
+
+    <!-- Пагинация -->
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/roles(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/roles(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] ролей</div>
+    </div>
+</div>
+</body>
+</html>

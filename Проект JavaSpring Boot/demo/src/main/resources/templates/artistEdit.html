@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование исполнителя</title>
+    <link rel="stylesheet" th:href="@{/artists.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование исполнителя</h1>
+
+
+    <form method="post" action="/artists/update" class="form-section">
+        <input type="hidden" name="id" th:value="${artist.id}">
+
+
+        <div class="form-group">
+            <label for="name">Сценическое имя:</label>
+            <input type="text" id="name" name="name" th:value="${artist.name}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="realName">Настоящее имя:</label>
+            <input type="text" id="realName" name="realName" th:value="${artist.realName}">
+        </div>
+
+        <div class="form-group">
+            <label for="bio">Биография:</label>
+            <textarea id="bio" name="bio" rows="5" th:text="${artist.bio}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="birthDate">Дата рождения:</label>
+            <input type="date" id="birthDate" name="birthDate" th:value="${artist.birthDate}">
+        </div>
+
+        <div class="form-group">
+            <label for="photoUrl">URL фото:</label>
+            <input type="url" id="photoUrl" name="photoUrl" th:value="${artist.photoUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="vkUrl">VK URL:</label>
+            <input type="url" id="vkUrl" name="vkUrl" th:value="${artist.vkUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="instagramUrl">Instagram URL:</label>
+            <input type="url" id="instagramUrl" name="instagramUrl" th:value="${artist.instagramUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="youtubeUrl">YouTube URL:</label>
+            <input type="url" id="youtubeUrl" name="youtubeUrl" th:value="${artist.youtubeUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="telegramUrl">Telegram URL:</label>
+            <input type="url" id="telegramUrl" name="telegramUrl" th:value="${artist.telegramUrl}">
+        </div>
+
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">Сохранить</button>
+            <a href="/artists" class="btn-cancel">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

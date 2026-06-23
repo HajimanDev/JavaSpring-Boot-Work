@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Связи треков и артистов</title>
+    <link rel="stylesheet" th:href="@{/track-artists.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Связи треков и артистов</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить связь трека с артистом</h2>
+        <form method="post" action="/track-artists/add" class="form-grid">
+            <input type="number" name="trackId" placeholder="ID трека" required>
+            <input type="number" name="artistId" placeholder="ID артиста" required>
+            <label class="checkbox-label">
+                <input type="checkbox" name="isPerformer" value="true"> Исполнитель
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="isLyricist" value="true"> Автор текста
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="isFeatured" value="true"> Приглашенный артист
+            </label>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="filter-section">
+        <div class="filter-buttons">
+            <a href="/track-artists" class="filter-btn">Все</a>
+            <a href="/track-artists/filter/performer" class="filter-btn">Исполнители</a>
+            <a href="/track-artists/filter/lyricist" class="filter-btn">Авторы текстов</a>
+            <a href="/track-artists/filter/featured" class="filter-btn">Приглашенные</a>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/track-artists/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/track-artists/search/track">
+                <input type="number" name="trackId" placeholder="Поиск по ID трека">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/track-artists/search/artist">
+                <input type="number" name="artistId" placeholder="Поиск по ID артиста">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/track-artists" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="relations-grid">
+        <div th:each="relation : ${trackArtists}" class="relation-card">
+            <div class="relation-header">
+                <span class="relation-id-badge">ID: [[${relation.id}]]</span>
+            </div>
+            <div class="relation-body">
+                <div class="relation-info">
+                    <div class="info-item">
+                        <span class="info-label">Трек ID:</span>
+                        <span class="info-value track-id">[[${relation.trackId}]]</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Артист ID:</span>
+                        <span class="info-value artist-id">[[${relation.artistId}]]</span>
+                    </div>
+                </div>
+                <div class="relation-roles">
+                    <span th:if="${relation.isPerformer}" class="role-badge performer">Исполнитель</span>
+                    <span th:if="${relation.isLyricist}" class="role-badge lyricist">Автор текста</span>
+                    <span th:if="${relation.isFeatured}" class="role-badge featured">Приглашенный</span>
+                </div>
+            </div>
+            <div class="relation-actions">
+                <a th:href="@{/track-artists/edit/{id}(id=${relation.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/track-artists/delete/{id}(id=${relation.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить связь?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${trackArtists.empty}" class="empty-state">
+        <p class="empty-text">Связи не найдены</p>
+        <p class="empty-hint">Добавьте связь трека с артистом с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/track-artists(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/track-artists(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] связей</div>
+    </div>
+</div>
+</body>
+</html>

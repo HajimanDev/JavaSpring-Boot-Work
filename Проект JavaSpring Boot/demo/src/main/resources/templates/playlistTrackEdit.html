@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование плейлиста</title>
+    <link rel="stylesheet" th:href="@{/playlists.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование плейлиста</h1>
+
+    <form method="post" action="/playlists/update" class="form-section">
+        <input type="hidden" name="id" th:value="${playlist.id}">
+
+        <div class="form-group">
+            <label for="playlistType">Тип плейлиста:</label>
+            <select id="playlistType" name="playlistType" required>
+                <option th:each="type : ${playlistTypes}"
+                        th:value="${type}"
+                        th:text="${type.value}"
+                        th:selected="${type == playlist.playlistType}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Название:</label>
+            <input type="text" id="name" name="name" th:value="${playlist.name}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Описание:</label>
+            <textarea id="description" name="description" rows="4" th:text="${playlist.description}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="coverUrl">URL обложки:</label>
+            <input type="url" id="coverUrl" name="coverUrl" th:value="${playlist.coverUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="userId">Пользователь:</label>
+            <select id="userId" name="userId" required>
+                <option th:each="user : ${users}"
+                        th:value="${user.id}"
+                        th:text="${user.userName}"
+                        th:selected="${user.id == playlist.user.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="releaseDate">Дата релиза:</label>
+            <input type="date" id="releaseDate" name="releaseDate" th:value="${playlist.releaseDate}">
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="isPublic" th:checked="${playlist.isPublic}" value="true"> Публичный плейлист
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="trackIds">Треки (можно выбрать несколько):</label>
+            <select id="trackIds" name="trackIds" multiple size="8">
+                <option th:each="track : ${tracks}"
+                        th:value="${track.id}"
+                        th:text="${track.title} + ' (' + track.duration + ' мин)'"
+                        th:selected="${playlist.tracks != null && playlist.tracks.contains(track)}">
+                </option>
+            </select>
+            <small>Удерживайте Ctrl (или Cmd на Mac) для выбора нескольких треков</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">Сохранить изменения</button>
+            <a href="/playlists" class="btn-cancel">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

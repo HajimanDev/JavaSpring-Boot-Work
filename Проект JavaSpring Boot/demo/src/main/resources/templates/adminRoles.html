@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление ролями</title>
+    <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<div class="container container-wide">
+    <h1>Управление ролями пользователей</h1>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя</th>
+                <th>Email</th>
+                <th>Текущая роль</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.userName}"></td>
+                <td th:text="${user.email}"></td>
+                <td>
+                        <span class="role-badge" th:class="${user.role.name().toLowerCase()}">
+                            [[${user.role}]]
+                        </span>
+                </td>
+                <td>
+                    <form method="post" action="/admin/update-role" class="table-form">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <select name="role">
+                            <option th:each="role : ${roles}"
+                                    th:value="${role}"
+                                    th:text="${role}"
+                                    th:selected="${role == user.role}">
+                            </option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-success">Обновить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/" class="btn btn-sm">На главную</a>
+    </div>
+</div>
+</body>
+</html>

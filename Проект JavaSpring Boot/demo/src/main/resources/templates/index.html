@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная</title>
+    <link rel="stylesheet" href="/auth.css">
+
+</head>
+<body>
+<div class="container container-wide">
+    <h1>Добро пожаловать, <span sec:authentication="name"></span>!</h1>
+
+    <div class="user-info">
+        <p><strong>Ваша роль:</strong> <span sec:authentication="authorities"></span></p>
+    </div>
+
+    <div class="menu-grid">
+        <a href="/artists" class="menu-item">
+            <span class="icon">🎤</span>
+            Артисты
+        </a>
+        <a href="/genres" class="menu-item">
+            <span class="icon">🎵</span>
+            Жанры
+        </a>
+        <a href="/tracks" class="menu-item">
+            <span class="icon">🎶</span>
+            Треки
+        </a>
+        <a href="/playlists" class="menu-item">
+            <span class="icon">📋</span>
+            Плейлисты
+        </a>
+
+        <a href="/admin/roles" class="menu-item admin" sec:authorize="hasRole('ADMIN')">
+            <span class="icon">👑</span>
+            Управление ролями
+        </a>
+    </div>
+
+    <div class="logout-form">
+        <form method="post" action="/logout">
+            <button type="submit" class="btn btn-danger">Выйти</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

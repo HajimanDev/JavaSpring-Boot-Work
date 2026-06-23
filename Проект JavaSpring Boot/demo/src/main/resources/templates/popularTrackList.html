@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Популярные треки</title>
+    <link rel="stylesheet" th:href="@{/popular-tracks.css}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px; }
+        h1 { text-align: center; margin-bottom: 30px; color: #333; }
+        .nav { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav a { padding: 10px 20px; background: #f0f0f0; text-decoration: none; border-radius: 25px; color: #333; }
+        .nav a:hover, .nav a.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+        .form-section { background: #f8f9fa; padding: 25px; border-radius: 15px; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+        select, input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        select:focus, input:focus { outline: none; border-color: #667eea; }
+        button { padding: 12px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        .btn-cancel { background: #6c757d; text-decoration: none; display: inline-block; text-align: center; }
+        .btn-cancel:hover { background: #5a6268; }
+        .form-actions { display: flex; gap: 15px; margin-top: 25px; }
+        .search-section { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; align-items: center; background: #f8f9fa; padding: 20px; border-radius: 15px; }
+        .search-group { flex: 1; min-width: 200px; }
+        .search-group form { display: flex; gap: 10px; }
+        .search-group input, .search-group select { flex: 1; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; }
+        .search-group button { padding: 10px 20px; background: #667eea; }
+        .btn-clear { padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 8px; }
+        .tracks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 25px; margin-top: 20px; }
+        .track-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+        .track-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .track-header { padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .track-header.gold { background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%); }
+        .track-header.silver { background: linear-gradient(135deg, #c0c0c0 0%, #808080 100%); }
+        .track-header.bronze { background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%); }
+        .position-badge { display: flex; align-items: center; gap: 10px; }
+        .position-number { font-size: 28px; font-weight: bold; }
+        .position-medal { font-size: 14px; }
+        .track-id-badge { background: rgba(255,255,255,0.3); padding: 5px 10px; border-radius: 20px; font-size: 12px; }
+        .track-body { padding: 20px; }
+        .info-row { display: flex; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+        .info-label { font-weight: bold; color: #667eea; min-width: 120px; }
+        .info-value { color: #555; flex: 1; }
+        .period-badge { display: inline-block; background: #e0e0e0; padding: 3px 10px; border-radius: 20px; font-size: 12px; }
+        .track-actions { padding: 15px 20px; background: #f8f9fa; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #e0e0e0; }
+        .btn-edit { padding: 8px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 6px; }
+        .btn-edit:hover { background: #218838; }
+        .btn-delete { padding: 8px 20px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-delete:hover { background: #c82333; }
+        .empty-state { text-align: center; padding: 60px; background: #f8f9fa; border-radius: 15px; }
+        .empty-text { font-size: 1.2em; color: #666; margin-bottom: 10px; }
+        .empty-hint { color: #999; }
+        .pagination { margin-top: 30px; text-align: center; }
+        .pagination-controls { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .pagination-btn { padding: 8px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 25px; }
+        .pagination-info { color: #666; }
+        .info { text-align: center; margin-top: 20px; color: #666; }
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .tracks-grid { grid-template-columns: 1fr; }
+            .search-section { flex-direction: column; }
+            .search-group form { flex-direction: column; }
+            .info-row { flex-direction: column; align-items: flex-start; }
+            .info-label { margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Популярные треки</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks" class="active">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- ФОРМА ДОБАВЛЕНИЯ -->
+    <div class="form-section">
+        <h2>Добавить популярный трек</h2>
+        <form method="post" action="/popular-tracks/add">
+            <div class="form-group">
+                <label for="trackId">Трек:</label>
+                <select id="trackId" name="trackId" required>
+                    <option value="">-- Выберите трек --</option>
+                    <option th:each="track : ${allTracks}"
+                            th:value="${track.id}"
+                            th:text="${track.title} + ' (' + track.duration + ' мин)'">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="position">Позиция в чарте:</label>
+                <input type="number" id="position" name="position" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="period">Период:</label>
+                <select id="period" name="period" required>
+                    <option th:each="p : ${periods}" th:value="${p}" th:text="${p}"></option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">Сохранить</button>
+                <a href="/popular-tracks" class="btn-cancel">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ПОИСК -->
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/popular-tracks/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/popular-tracks/search/track">
+                <input type="number" name="trackId" placeholder="Поиск по ID трека">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/popular-tracks/search/period">
+                <select name="period">
+                    <option value="">Все периоды</option>
+                    <option th:each="p : ${periods}" th:value="${p}" th:text="${p}"></option>
+                </select>
+                <button type="submit">Фильтр</button>
+            </form>
+        </div>
+        <a href="/popular-tracks" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <!-- СПИСОК ПОПУЛЯРНЫХ ТРЕКОВ -->
+    <div th:if="${tracks != null && !tracks.empty}" class="tracks-grid">
+        <div th:each="track : ${tracks}" class="track-card">
+            <div class="track-header"
+                 th:class="${track.position == 1} ? 'track-header gold' : (${track.position == 2} ? 'track-header silver' : (${track.position == 3} ? 'track-header bronze' : 'track-header'))">
+                <div class="position-badge">
+                    <span class="position-number" th:text="${track.position}"></span>
+                    <span class="position-medal" th:text="${track.getMedal()}"></span>
+                </div>
+                <span class="track-id-badge">ID записи: [[${track.id}]]</span>
+            </div>
+            <div class="track-body">
+                <div class="info-row">
+                    <span class="info-label">Трек:</span>
+                    <span class="info-value" th:text="${track.track != null ? track.track.title : 'Не указан'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">ID трека:</span>
+                    <span class="info-value" th:text="${track.track != null ? track.track.id : 'Не указан'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Длительность:</span>
+                    <span class="info-value" th:text="${track.track != null ? track.track.duration + ' мин' : 'Не указана'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Период:</span>
+                    <span class="info-value period-badge" th:text="${track.period}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Дата расчета:</span>
+                    <span class="info-value" th:text="${#temporals.format(track.calculatedAt, 'dd.MM.yyyy HH:mm:ss')}"></span>
+                </div>
+            </div>
+            <div class="track-actions">
+                <a th:href="@{/popular-tracks/edit/{id}(id=${track.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/popular-tracks/delete/{id}(id=${track.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить запись?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${tracks == null || tracks.empty}" class="empty-state">
+        <p class="empty-text">Записи не найдены</p>
+        <p class="empty-hint">Добавьте популярный трек с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/popular-tracks(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/popular-tracks(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] записей</div>
+    </div>
+</div>
+</body>
+</html>

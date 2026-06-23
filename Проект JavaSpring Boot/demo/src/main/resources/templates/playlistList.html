@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление плейлистами</title>
+    <link rel="stylesheet" th:href="@{/playlists.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Управление плейлистами</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists" class="active">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить новый плейлист</h2>
+        <form method="post" action="/playlists/add">
+            <div class="form-group">
+                <label>Тип плейлиста:</label>
+                <select name="playlistType" required>
+                    <option th:each="type : ${playlistTypes}" th:value="${type}" th:text="${type.value}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Название:</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Описание:</label>
+                <textarea name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>URL обложки:</label>
+                <input type="url" name="coverUrl">
+            </div>
+            <div class="form-group">
+                <label>ID пользователя:</label>
+                <input type="number" name="userId" required>
+            </div>
+            <div class="form-group">
+                <label>Дата релиза:</label>
+                <input type="date" name="releaseDate">
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="isPublic" value="true"> Публичный плейлист
+                </label>
+            </div>
+            <button type="submit" class="btn-save">Добавить плейлист</button>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/playlists/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/playlists/search/name">
+                <input type="text" name="name" placeholder="Поиск по названию">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/playlists/search/user">
+                <input type="number" name="userId" placeholder="Поиск по ID пользователя">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/playlists/search/type">
+                <select name="type">
+                    <option value="">Все типы</option>
+                    <option th:each="type : ${playlistTypes}" th:value="${type}" th:text="${type.value}"></option>
+                </select>
+                <button type="submit">Фильтр</button>
+            </form>
+        </div>
+        <a href="/playlists" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="playlists-grid">
+        <div th:each="playlist : ${playlists}" class="playlist-card">
+            <div class="playlist-cover">
+                <img th:src="${playlist.coverUrl != null && !playlist.coverUrl.isEmpty() ? playlist.coverUrl : 'https://via.placeholder.com/300'}"
+                     alt="Cover" class="cover-image">
+            </div>
+            <div class="playlist-info">
+                <div class="playlist-header">
+                    <span class="playlist-id-badge">ID: [[${playlist.id}]]</span>
+                    <span class="playlist-type-badge" th:text="${playlist.playlistType.value}"></span>
+                    <h3 class="playlist-name">[[${playlist.name}]]</h3>
+                </div>
+                <div class="playlist-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Описание:</span>
+                        <span class="detail-value">[[${playlist.description}]]</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Пользователь:</span>
+                        <span class="detail-value">[[${playlist.user != null ? playlist.user.userName : 'Не указан'}]]</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Количество треков:</span>
+                        <span class="detail-value">[[${playlist.tracks != null ? playlist.tracks.size() : 0}]]</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Дата релиза:</span>
+                        <span class="detail-value" th:text="${playlist.releaseDate}"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Доступ:</span>
+                        <span class="detail-value" th:class="${playlist.isPublic} ? 'public-badge' : 'private-badge'">
+                            [[${playlist.isPublic} ? 'Публичный' : 'Приватный']]
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Создан:</span>
+                        <span class="detail-value" th:text="${#temporals.format(playlist.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="playlist-actions">
+                <a th:href="@{/playlists/manage-tracks/{id}(id=${playlist.id})}" class="btn-manage">🎵 Управлять треками</a>
+                <a th:href="@{/playlists/edit/{id}(id=${playlist.id})}" class="btn-edit">✏️ Редактировать</a>
+                <form method="post" th:action="@{/playlists/delete/{id}(id=${playlist.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить плейлист?')">🗑️ Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${playlists.empty}" class="empty-state">
+        <p class="empty-text">Плейлисты не найдены</p>
+        <p class="empty-hint">Добавьте новый плейлист с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/playlists(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/playlists(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] плейлистов</div>
+    </div>
+</div>
+</body>
+</html>

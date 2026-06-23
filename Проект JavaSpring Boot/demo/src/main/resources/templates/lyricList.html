@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление текстами песен</title>
+    <link rel="stylesheet" th:href="@{/lyrics.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Управление текстами песен</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics" class="active">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить новый текст</h2>
+
+        <form method="post" action="/lyrics/add" class="form-section">
+            <div class="form-group">
+                <label for="nameText">Название текста:</label>
+                <input type="text" id="nameText" name="nameText" required>
+            </div>
+
+            <div class="form-group">
+                <label for="artistName">Имя артиста:</label>
+                <input type="text" id="artistName" name="artistName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="language">Язык:</label>
+                <input type="text" id="language" name="language">
+            </div>
+
+            <div class="form-group">
+                <label for="text">Текст песни:</label>
+                <textarea id="text" name="text" rows="15" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="trackId">Привязать к треку (необязательно):</label>
+                <select id="trackId" name="trackId">
+                    <option value="">-- Без трека --</option>
+                    <option th:each="track : ${tracks}"
+                            th:value="${track.id}"
+                            th:text="${track.title}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">Добавить</button>
+                <a href="/lyrics" class="btn-cancel">Отмена</a>
+            </div>
+        </form>
+
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/lyrics/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/lyrics/search/name">
+                <input type="text" name="name" placeholder="Поиск по названию">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/lyrics/search/artist">
+                <input type="text" name="artistName" placeholder="Поиск по артисту">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/lyrics/search/language">
+                <input type="text" name="language" placeholder="Поиск по языку">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/lyrics" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="lyrics-grid">
+        <div th:each="lyric : ${lyrics}" class="lyric-card">
+            <div class="lyric-header">
+                <span class="lyric-id-badge">ID: [[${lyric.id}]]</span>
+                <h3 class="lyric-title">[[${lyric.nameText}]]</h3>
+                <div class="lyric-meta">
+                    <span class="artist-name">[[${lyric.artistName}]]</span>
+                    <span class="language-badge">[[${lyric.language != null && !lyric.language.isEmpty() ? lyric.language : 'Не указан'}]]</span>
+                </div>
+            </div>
+            <div class="lyric-body">
+                <div class="lyric-text">
+                    <pre th:text="${lyric.text}"></pre>
+                </div>
+            </div>
+            <div class="lyric-actions">
+                <a th:href="@{/lyrics/edit/{id}(id=${lyric.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/lyrics/delete/{id}(id=${lyric.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" th:data="'return confirm(\'Удалить текст ' + ${lyric.nameText} + '?\');'">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${lyrics.isEmpty()}" class="empty-state">
+        <p class="empty-text">Тексты не найдены</p>
+        <p class="empty-hint">Добавьте новый текст с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/lyrics(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/lyrics(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] текстов</div>
+    </div>
+</div>
+</body>
+</html>

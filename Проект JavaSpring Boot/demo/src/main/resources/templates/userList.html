@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Управление пользователями</title>
+  <link rel="stylesheet" th:href="@{/users.css}">
+</head>
+<body>
+<div class="container">
+  <h1>Управление пользователями</h1>
+
+  <div class="nav">
+    <a href="/artists">Артисты</a>
+    <a href="/genres">Жанры</a>
+    <a href="/tracks">Треки</a>
+    <a href="/playlists">Плейлисты</a>
+    <a href="/users" class="active">Пользователи</a>
+    <a href="/roles">Роли</a>
+    <a href="/lyrics">Тексты</a>
+    <a href="/user-activities">Активность</a>
+    <a href="/popular-tracks">Популярные треки</a>
+    <a href="/user-activities-log">Лог активности</a>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+  <div class="form-section">
+    <h2>Добавить нового пользователя</h2>
+    <form method="post" action="/users/add" class="form-section">
+      <div class="form-group">
+        <label for="userName">Имя пользователя:</label>
+        <input type="text" id="userName" name="userName" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordHash">Пароль:</label>
+        <input type="password" id="passwordHash" name="passwordHash" required>
+      </div>
+
+      <div class="form-group">
+        <label for="avatarUrl">URL аватара:</label>
+        <input type="url" id="avatarUrl" name="avatarUrl">
+      </div>
+
+      <div class="form-group">
+        <label for="roleId">Роль:</label>
+        <select id="roleId" name="roleId">
+          <option th:each="role : ${roles}"
+                  th:value="${role.id}"
+                  th:text="${role.name}"
+                  th:selected="${role.id == 2}">
+          </option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save">Сохранить</button>
+        <a href="/users" class="btn-cancel">Отмена</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-section">
+    <div class="search-group">
+      <form method="get" action="/users/search/id">
+        <input type="number" name="id" placeholder="Поиск по ID">
+        <button type="submit">Найти</button>
+      </form>
+    </div>
+    <div class="search-group">
+      <form method="get" action="/users/search/name">
+        <input type="text" name="name" placeholder="Поиск по имени">
+        <button type="submit">Найти</button>
+      </form>
+    </div>
+    <div class="search-group">
+      <form method="get" action="/users/search/email">
+        <input type="email" name="email" placeholder="Поиск по email">
+        <button type="submit">Найти</button>
+      </form>
+    </div>
+    <div class="search-group">
+      <form method="get" action="/users/search/role">
+        <select name="roleId">
+          <option value="">Все роли</option>
+          <option th:each="role : ${roles}"
+                  th:value="${role.id}"
+                  th:text="${role.name}">
+          </option>
+        </select>
+        <button type="submit">Фильтр</button>
+      </form>
+    </div>
+    <a href="/users" class="btn-clear">Очистить</a>
+  </div>
+
+  <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+  <div class="users-grid">
+    <div th:each="user : ${users}" class="user-card">
+      <div class="user-header">
+        <!-- ИСПРАВЛЕНО: безопасная проверка на null -->
+        <img th:src="${user.avatarUrl != null && !user.avatarUrl.isEmpty() ? user.avatarUrl : 'https://via.placeholder.com/100'}"
+             class="user-avatar" alt="Avatar">
+        <div class="user-header-info">
+          <span class="user-id-badge">ID: [[${user.id}]]</span>
+          <h3 class="user-name">[[${user.userName}]]</h3>
+          <span class="user-role" th:class="${user.role != null && user.role.id == 1} ? 'role-admin' : 'role-user'">
+                        <span th:text="${user.role != null ? user.role.name : 'Не указана'}"></span>
+                    </span>
+        </div>
+      </div>
+      <div class="user-body">
+        <div class="info-row">
+          <span class="info-label">Email:</span>
+          <span class="info-value">[[${user.email}]]</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Дата регистрации:</span>
+          <span class="info-value" th:if="${user.createdAt != null}" th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+          <span class="info-value" th:unless="${user.createdAt != null}">Не указана</span>
+        </div>
+        <div class="info-row" th:if="${user.lastLogin != null}">
+          <span class="info-label">Последний вход:</span>
+          <span class="info-value" th:text="${#temporals.format(user.lastLogin, 'dd.MM.yyyy HH:mm')}"></span>
+        </div>
+      </div>
+      <div class="user-actions">
+        <a th:href="@{/users/edit/{id}(id=${user.id})}" class="btn-edit">Редактировать</a>
+        <form method="post" th:action="@{/users/delete/{id}(id=${user.id})}" style="display: inline;">
+          <button type="submit" class="btn-delete" onclick="return confirm('Удалить пользователя \'' + [[${user.userName}]] + '\'?')">Удалить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${users.empty}" class="empty-state">
+    <p class="empty-text">Пользователи не найдены</p>
+    <p class="empty-hint">Добавьте нового пользователя с помощью формы выше</p>
+  </div>
+
+  <div th:if="${totalPages > 1}" class="pagination">
+    <div class="pagination-controls">
+      <a th:if="${currentPage > 0}"
+         th:href="@{/users(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+         class="pagination-btn">← Предыдущая</a>
+      <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+      <a th:if="${currentPage + 1 < totalPages}"
+         th:href="@{/users(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+         class="pagination-btn">Следующая →</a>
+    </div>
+    <div class="info">Всего: [[${totalCount}]] пользователей</div>
+  </div>
+</div>
+</body>
+</html>

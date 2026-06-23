@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Редактирование связи трек-артист</title>
+  <link rel="stylesheet" th:href="@{/track-artists.css}">
+</head>
+<body>
+<div class="container">
+  <h1>Редактирование связи трек-артист</h1>
+
+  <form method="post" action="/track-artists/update" class="form-section">
+    <input type="hidden" name="id" th:value="${trackArtist.id}">
+
+    <div class="form-group">
+      <label for="trackId">ID трека:</label>
+      <input type="number" id="trackId" name="trackId" th:value="${trackArtist.trackId}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="artistId">ID артиста:</label>
+      <input type="number" id="artistId" name="artistId" th:value="${trackArtist.artistId}" required>
+    </div>
+
+    <div class="form-group checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="isPerformer" th:checked="${trackArtist.isPerformer}" value="true"> Исполнитель
+      </label>
+    </div>
+
+    <div class="form-group checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="isLyricist" th:checked="${trackArtist.isLyricist}" value="true"> Автор текста
+      </label>
+    </div>
+
+    <div class="form-group checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="isFeatured" th:checked="${trackArtist.isFeatured}" value="true"> Приглашенный артист
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-save">Сохранить</button>
+      <a href="/track-artists" class="btn-cancel">Отмена</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

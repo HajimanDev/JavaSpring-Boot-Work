@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Редактирование роли</title>
+  <link rel="stylesheet" th:href="@{/roles.css}">
+</head>
+<body>
+<div class="container">
+  <h1>Редактирование роли</h1>
+
+  <form method="post" action="/roles/update" class="form-section">
+    <input type="hidden" name="id" th:value="${role.id}">
+
+    <div class="form-group">
+      <label for="name">Название роли:</label>
+      <input type="text" id="name" name="name" th:value="${role.name}" required>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-save">Сохранить</button>
+      <a href="/roles" class="btn-cancel">Отмена</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

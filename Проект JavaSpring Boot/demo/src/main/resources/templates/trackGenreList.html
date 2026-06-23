@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Связи треков и жанров</title>
+    <link rel="stylesheet" th:href="@{/track-genres.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Связи треков и жанров</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить связь трека с жанром</h2>
+        <form method="post" action="/track-genres/add" class="form-inline">
+            <input type="number" name="trackId" placeholder="ID трека" required>
+            <input type="number" name="genreId" placeholder="ID жанра" required>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/track-genres/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/track-genres/search/track">
+                <input type="number" name="trackId" placeholder="Поиск по ID трека">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/track-genres/search/genre">
+                <input type="number" name="genreId" placeholder="Поиск по ID жанра">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/track-genres" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="relations-grid">
+        <div th:each="relation : ${trackGenres}" class="relation-card">
+            <div class="relation-header">
+                <span class="relation-id-badge">ID: [[${relation.id}]]</span>
+            </div>
+            <div class="relation-body">
+                <div class="relation-info">
+                    <div class="info-item">
+                        <span class="info-label">Трек ID:</span>
+                        <span class="info-value track-id">[[${relation.trackId}]]</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Жанр ID:</span>
+                        <span class="info-value genre-id">[[${relation.genreId}]]</span>
+                    </div>
+                </div>
+                <div class="relation-icon">
+                    <span class="arrow">→</span>
+                </div>
+            </div>
+            <div class="relation-actions">
+                <a th:href="@{/track-genres/edit/{id}(id=${relation.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/track-genres/delete/{id}(id=${relation.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить связь?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${trackGenres.isEmpty()}" class="empty-state">
+        <p class="empty-text">Связи не найдены</p>
+        <p class="empty-hint">Добавьте связь трека с жанром с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/track-genres(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/track-genres(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] связей</div>
+    </div>
+</div>
+</body>
+</html>

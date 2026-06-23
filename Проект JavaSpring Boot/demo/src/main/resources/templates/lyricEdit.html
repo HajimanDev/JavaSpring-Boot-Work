@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование текста</title>
+    <link rel="stylesheet" th:href="@{/lyrics.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование текста</h1>
+
+    <form method="post" action="/lyrics/update" class="form-section">
+        <input type="hidden" name="id" th:value="${lyric.id}">
+
+        <div class="form-group">
+            <label for="nameText">Название текста:</label>
+            <input type="text" id="nameText" name="nameText" th:value="${lyric.nameText}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="artistName">Имя артиста:</label>
+            <input type="text" id="artistName" name="artistName" th:value="${lyric.artistName}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="language">Язык:</label>
+            <input type="text" id="language" name="language" th:value="${lyric.language}">
+        </div>
+
+        <div class="form-group">
+            <label for="text">Текст песни:</label>
+            <textarea id="text" name="text" rows="15" required th:text="${lyric.text}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="trackId">Привязать к треку:</label>
+            <select id="trackId" name="trackId">
+                <option value="">-- Без трека --</option>
+                <option th:each="track : ${tracks}"
+                        th:value="${track.id}"
+                        th:text="${track.title}"
+                        th:selected="${track.id == lyric.track.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">Сохранить</button>
+            <a href="/lyrics" class="btn-cancel">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

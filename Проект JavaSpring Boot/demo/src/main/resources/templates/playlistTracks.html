@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление треками плейлиста</title>
+    <link rel="stylesheet" th:href="@{/playlists.css}">
+    <style>
+        .tracks-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .tracks-section {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tracks-section h3 {
+            margin-bottom: 20px;
+            color: #2d3748;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .track-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .track-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .track-info {
+            flex: 1;
+        }
+
+        .track-title {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .track-duration {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .btn-add-track, .btn-remove-track {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-track {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-add-track:hover {
+            background: #2f855a;
+            transform: scale(1.05);
+        }
+
+        .btn-remove-track {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-remove-track:hover {
+            background: #c53030;
+            transform: scale(1.05);
+        }
+
+        .empty-tracks {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .playlist-info-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .track-count {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Управление треками плейлиста</h1>
+
+    <div class="playlist-info-header">
+        <h2 th:text="${playlist.name}" style="color: white; margin: 0 0 10px 0;"></h2>
+        <p th:text="${playlist.description}" style="margin: 0; opacity: 0.9;"></p>
+        <p class="track-count">📊 Всего треков: <span th:text="${playlistTracks.size()}"></span></p>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="tracks-container">
+        <!-- Доступные треки -->
+        <div class="tracks-section">
+            <h3>📋 Доступные треки</h3>
+            <div th:if="${availableTracks.empty}" class="empty-tracks">
+                <p>Нет доступных треков для добавления</p>
+            </div>
+            <div th:each="track : ${availableTracks}">
+                <div class="track-item">
+                    <div class="track-info">
+                        <div class="track-title" th:text="${track.title}"></div>
+                        <div class="track-duration" th:text="${track.duration} + ' мин'"></div>
+                    </div>
+                    <form method="post" action="/playlists/add-track" style="margin: 0;">
+                        <input type="hidden" name="playlistId" th:value="${playlist.id}">
+                        <input type="hidden" name="trackId" th:value="${track.id}">
+                        <button type="submit" class="btn-add-track">➕ Добавить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Треки в плейлисте -->
+        <div class="tracks-section">
+            <h3>🎵 Треки в плейлисте</h3>
+            <div th:if="${playlistTracks.empty}" class="empty-tracks">
+                <p>В плейлисте пока нет треков</p>
+                <p>Добавьте треки из левой колонки</p>
+            </div>
+            <div th:each="track : ${playlistTracks}">
+                <div class="track-item">
+                    <div class="track-info">
+                        <div class="track-title" th:text="${track.title}"></div>
+                        <div class="track-duration" th:text="${track.duration} + ' мин'"></div>
+                    </div>
+                    <form method="post" action="/playlists/remove-track" style="margin: 0;">
+                        <input type="hidden" name="playlistId" th:value="${playlist.id}">
+                        <input type="hidden" name="trackId" th:value="${track.id}">
+                        <button type="submit" class="btn-remove-track" onclick="return confirm('Удалить трек из плейлиста?')">❌ Удалить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center;">
+        <a href="/playlists" class="back-button">← Назад к плейлистам</a>
+    </div>
+</div>
+</body>
+</html>

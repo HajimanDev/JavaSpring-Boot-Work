@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Управление жанрами музыки</h1>
+
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres" class="active" >Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+    </div>
+
+
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="form-section">
+        <h3>Добавить новый жанр</h3>
+        <form class="form-inline" method="post" action="/genres/add">
+            <input type="text" name="name" placeholder="Название жанра" required>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/genres/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <div class="search-group">
+            <form method="get" action="/genres/search/name">
+                <input type="text" name="name" placeholder="Поиск по названию"
+                       th:value="${searchTerm}">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <div class="search-group">
+            <a href="/genres" class="btn-clear">Сбросить поиск</a>
+        </div>
+    </div>
+
+
+    <h2>Список жанров</h2>
+
+
+    <div class="genres-grid" th:if="${!genres.isEmpty()}">
+        <div th:each="genre : ${genres}" class="genre-card">
+            <div class="genre-header">
+                <span class="genre-id">ID: [[${genre.id}]]</span>
+                <span class="genre-name">[[${genre.name}]]</span>
+            </div>
+            <div class="genre-actions">
+                <a th:href="@{/genres/edit/{id}(id=${genre.id})}"
+                   class="btn-edit">Редактировать</a>
+
+                <form method="post" th:action="@{/genres/delete/{id}(id=${genre.id})}"
+                      style="display: inline;">
+                    <button type="submit" class="btn-delete"
+                            th:onclick="|return confirm('Вы уверены, что хотите удалить жанр ?')|">
+                        Удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${genres.isEmpty()}" class="empty-state">
+        <div class="empty-text">Нет данных для отображения</div>
+        <div class="empty-hint">Добавьте первый жанр с помощью формы выше</div>
+    </div>
+
+    <div th:if="${totalPages > 0}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/genres(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">
+                Предыдущая
+            </a>
+            <span th:if="${currentPage == 0}" class="pagination-btn disabled">Предыдущая</span>
+
+            <span class="pagination-info">
+                Страница [[${currentPage + 1}]] из [[${totalPages}]]
+            </span>
+
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/genres(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">
+                Следующая
+            </a>
+            <span th:if="${currentPage >= totalPages - 1}" class="pagination-btn disabled">Следующая</span>
+        </div>
+    </div>
+
+    <div th:if="${totalCount > 0}" class="info">
+        Всего записей: [[${totalCount}]]
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Лог активности пользователей</title>
+    <link rel="stylesheet" th:href="@{/user-activities-log.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Лог активности пользователей</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log" class="active">Лог активности</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить запись о прослушивании</h2>
+
+        <form method="post" action="/user-for-activ/add" class="form-section">
+            <div class="form-group">
+                <label for="activEmail">Email:</label>
+                <input type="email" id="activEmail" name="activEmail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="activPasswordHash">Пароль:</label>
+                <input type="password" id="activPasswordHash" name="activPasswordHash" required>
+            </div>
+
+            <div class="form-group">
+                <label for="activUsername">Имя пользователя:</label>
+                <input type="text" id="activUsername" name="activUsername" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">Сохранить</button>
+                <a href="/user-for-activ" class="btn-cancel">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/user-activities-log/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/user-activities-log/search/user">
+                <input type="number" name="userId" placeholder="Поиск по ID пользователя">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/user-activities-log/search/track">
+                <input type="number" name="trackId" placeholder="Поиск по ID трека">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/user-activities-log" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="activities-grid">
+        <div th:each="activity : ${activities}" class="activity-card">
+            <div class="activity-header">
+                <span class="activity-id-badge">ID: [[${activity.id}]]</span>
+                <span class="activity-time" th:text="${#temporals.format(activity.listenedAt, 'dd.MM.yyyy HH:mm:ss')}"></span>
+            </div>
+            <div class="activity-body">
+                <div class="info-row">
+                    <span class="info-label">Пользователь ID:</span>
+                    <span class="info-value user-id">[[${activity.activUserId}]]</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Трек ID:</span>
+                    <span class="info-value track-id">[[${activity.trackId}]]</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Прослушано:</span>
+                    <span class="info-value">[[${activity.listenedSeconds}]] сек.</span>
+                </div>
+            </div>
+            <div class="activity-actions">
+                <a th:href="@{/user-activities-log/edit/{id}(id=${activity.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/user-activities-log/delete/{id}(id=${activity.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить запись?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${activities.isEmpty()}" class="empty-state">
+        <p class="empty-text">Записи не найдены</p>
+        <p class="empty-hint">Добавьте запись о прослушивании с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/user-activities-log(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/user-activities-log(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] записей</div>
+    </div>
+</div>
+</body>
+</html>

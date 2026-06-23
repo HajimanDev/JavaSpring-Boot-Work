@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование трека</title>
+    <link rel="stylesheet" th:href="@{/tracks.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование трека</h1>
+
+    <form method="post" action="/tracks/update" class="form-section">
+        <input type="hidden" name="id" th:value="${track.id}">
+
+        <div class="form-group">
+            <label for="title">Название:</label>
+            <input type="text" id="title" name="title" th:value="${track.title}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="duration">Длительность (минуты):</label>
+            <input type="number" id="duration" name="duration" step="0.01" th:value="${track.duration}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="audioUrl">URL аудио:</label>
+            <input type="url" id="audioUrl" name="audioUrl" th:value="${track.audioUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="coverUrl">URL обложки:</label>
+            <input type="url" id="coverUrl" name="coverUrl" th:value="${track.coverUrl}">
+        </div>
+
+        <div class="form-group">
+            <label for="lyricId">Текст песни:</label>
+            <select id="lyricId" name="lyricId">
+                <option value="">-- Без текста --</option>
+                <option th:each="lyric : ${lyrics}"
+                        th:value="${lyric.id}"
+                        th:text="${lyric.nameText} + ' (' + lyric.artistName + ')'"
+                        th:selected="${track.lyric != null && lyric.id == track.lyric.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="releaseDate">Дата релиза:</label>
+            <input type="date" id="releaseDate" name="releaseDate" th:value="${track.releaseDate}">
+        </div>
+
+        <div class="form-group">
+            <label for="artistIds">Артисты:</label>
+            <select id="artistIds" name="artistIds" multiple size="6">
+                <option th:each="artist : ${artists}"
+                        th:value="${artist.id}"
+                        th:text="${artist.name}"
+                        th:selected="${track.artists != null && track.artists.contains(artist)}">
+                </option>
+            </select>
+            <small>Удерживайте Ctrl (или Cmd на Mac) для выбора нескольких артистов</small>
+        </div>
+
+        <div class="form-group">
+            <label for="genreIds">Жанры:</label>
+            <select id="genreIds" name="genreIds" multiple size="6">
+                <option th:each="genre : ${genres}"
+                        th:value="${genre.id}"
+                        th:text="${genre.name}"
+                        th:selected="${track.genres != null && track.genres.contains(genre)}">
+                </option>
+            </select>
+            <small>Удерживайте Ctrl (или Cmd на Mac) для выбора нескольких жанров</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">Сохранить изменения</button>
+            <a href="/tracks" class="btn-cancel">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

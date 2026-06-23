@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Исполнители</title>
+    <link rel="stylesheet" th:href="@{/artists.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Управление Исполнителями</h1>
+
+    <div class="nav">
+        <a href="/artists" class="active">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="form-section">
+        <h3>Добавить нового артиста</h3>
+        <form class="form-inline" method="post" action="/artists/add">
+            <input type="text" name="name" placeholder="Псевдоним артиста" required>
+            <input type="text" name="realName" placeholder="Имя артиста" required>
+            <textarea name="bio" placeholder="Биография" required rows="3"></textarea>
+            <input type="date" name="birthDate" required>
+            <input type="url" name="photoUrl" placeholder="URL фото">
+            <input type="url" name="vkUrl" placeholder="VK URL">
+            <input type="url" name="instagramUrl" placeholder="Instagram URL">
+            <input type="url" name="youtubeUrl" placeholder="YouTube URL">
+            <input type="url" name="telegramUrl" placeholder="Telegram URL">
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/artists/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <div class="search-group">
+            <form method="get" action="/artists/search/name">
+                <input type="text" name="name" placeholder="Поиск по имени"
+                       th:value="${searchTerm}">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <div class="search-group">
+            <a href="/artists" class="btn-clear">Сбросить поиск</a>
+        </div>
+    </div>
+
+
+    <h2>Список исполнителей</h2>
+
+    <div class="artists-grid" th:if="${!artists.isEmpty()}">
+        <div th:each="artist : ${artists}" class="artist-card">
+            <div class="artist-header">
+                <div class="artist-id-badge">ID: [[${artist.id}]]</div>
+                <div class="artist-name">[[${artist.name}]]</div>
+                <div class="artist-realname">Настоящее имя: [[${artist.realName}]]</div>
+            </div>
+
+            <div class="artist-body">
+                <div class="artist-info-section">
+                    <div class="info-row">
+                        <div class="info-label">Дата рождения:</div>
+                        <div class="info-value">[[${artist.birthDate}]]</div>
+                    </div>
+                </div>
+
+                <div class="bio-section">
+                    <div class="bio-label">Биография:</div>
+                    <div class="bio-text">[[${artist.bio}]]</div>
+                </div>
+
+                <div class="social-links" th:if="${artist.vkUrl != 'Не найдено' or artist.instagramUrl != 'Не найдено' or artist.youtubeUrl != 'Не найдено' or artist.telegramUrl != 'Не найдено'}">
+                    <div class="social-label">Социальные сети:</div>
+                    <div class="links-container">
+                        <a th:if="${artist.vkUrl != 'Не найдено'}" th:href="${artist.vkUrl}"
+                           target="_blank" class="social-link vk">VK</a>
+                        <a th:if="${artist.instagramUrl != 'Не найдено'}" th:href="${artist.instagramUrl}"
+                           target="_blank" class="social-link instagram">Instagram</a>
+                        <a th:if="${artist.youtubeUrl != 'Не найдено'}" th:href="${artist.youtubeUrl}"
+                           target="_blank" class="social-link youtube">YouTube</a>
+                        <a th:if="${artist.telegramUrl != 'Не найдено'}" th:href="${artist.telegramUrl}"
+                           target="_blank" class="social-link telegram">Telegram</a>
+                    </div>
+                </div>
+
+                <div class="photo-section" th:if="${artist.photoUrl != 'Не найдено'}">
+                    <div class="photo-label">Фото:</div>
+                    <div class="photo-container">
+                        <img th:src="${artist.photoUrl}" alt="Фото [[${artist.name}]]"
+                             class="artist-photo" onerror="this.style.display='none'">
+                    </div>
+                </div>
+            </div>
+
+            <div class="artist-actions">
+                <a th:href="@{/artists/edit/{id}(id=${artist.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/artists/delete/{id}(id=${artist.id})}"
+                      style="display: inline;">
+                    <button type="submit" class="btn-delete"
+                            onclick="return confirm('Вы уверены, что хотите удалить исполнителя?')"> Удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${artists.isEmpty()}" class="empty-state">
+        <div class="empty-text">Нет данных для отображения</div>
+        <div class="empty-hint">Добавьте первый жанр с помощью формы выше</div>
+    </div>
+
+    <div th:if="${totalPages > 0}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/artists(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">
+                Предыдущая
+            </a>
+            <span th:if="${currentPage == 0}" class="pagination-btn disabled">Предыдущая</span>
+
+            <span class="pagination-info">
+                Страница [[${currentPage + 1}]] из [[${totalPages}]]
+            </span>
+
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/artists(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">
+                Следующая
+            </a>
+            <span th:if="${currentPage >= totalPages - 1}" class="pagination-btn disabled">Следующая</span>
+        </div>
+    </div>
+
+    <div th:if="${totalCount > 0}" class="info">
+        Всего записей: [[${totalCount}]]
+    </div>
+
+</div>
+
+</body>
+</html>

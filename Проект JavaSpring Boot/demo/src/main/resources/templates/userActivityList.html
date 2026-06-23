@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Активность пользователей</title>
+    <link rel="stylesheet" th:href="@{/user-activities.css}">
+    <script>
+        function confirmDelete(username) {
+            return confirm('Удалить запись пользователя "' + username + '"?');
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+    <h1>Активность пользователей</h1>
+
+    <div class="nav">
+        <a href="/artists">Артисты</a>
+        <a href="/genres">Жанры</a>
+        <a href="/tracks">Треки</a>
+        <a href="/playlists">Плейлисты</a>
+        <a href="/users">Пользователи</a>
+        <a href="/roles">Роли</a>
+        <a href="/lyrics">Тексты</a>
+        <a href="/user-activities" class="active">Активность</a>
+        <a href="/popular-tracks">Популярные треки</a>
+        <a href="/user-activities-log">Лог активности</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="form-section">
+        <h2>Добавить пользователя для отслеживания</h2>
+        <form method="post" action="/user-activities/add" class="form-grid">
+            <input type="email" name="activEmail" placeholder="Email" required>
+            <input type="password" name="activPasswordHash" placeholder="Пароль" required>
+            <input type="text" name="activUsername" placeholder="Имя пользователя" required>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="search-section">
+        <div class="search-group">
+            <form method="get" action="/user-activities/search/id">
+                <input type="number" name="id" placeholder="Поиск по ID">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/user-activities/search/username">
+                <input type="text" name="username" placeholder="Поиск по имени">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <div class="search-group">
+            <form method="get" action="/user-activities/search/email">
+                <input type="email" name="email" placeholder="Поиск по email">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+        <a href="/user-activities" class="btn-clear">Очистить</a>
+    </div>
+
+    <div th:if="${searchResult}" class="alert alert-info" th:text="${searchResult}"></div>
+
+    <div class="activities-grid">
+        <div th:each="activity : ${activities}" class="activity-card">
+            <div class="activity-header">
+                <span class="activity-id-badge">ID: [[${activity.id}]]</span>
+                <h3 class="activity-username">[[${activity.activUsername}]]</h3>
+            </div>
+            <div class="activity-body">
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">[[${activity.activEmail}]]</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Пароль (hash):</span>
+                    <span class="info-value password-hash">[[${activity.activPasswordHash}]]</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Дата регистрации:</span>
+                    <span class="info-value" th:text="${#temporals.format(activity.createdAt, 'dd.MM.yyyy HH:mm:ss')}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Последний вход:</span>
+                    <span class="info-value" th:if="${activity.lastLogin != null}" th:text="${#temporals.format(activity.lastLogin, 'dd.MM.yyyy HH:mm:ss')}"></span>
+                    <span class="info-value" th:unless="${activity.lastLogin != null}">Никогда</span>
+                </div>
+            </div>
+            <div class="activity-actions">
+                <a th:href="@{/user-activities/edit/{id}(id=${activity.id})}" class="btn-edit">Редактировать</a>
+                <form method="post" th:action="@{/user-activities/delete/{id}(id=${activity.id})}" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Удалить пользователя?')">Удалить</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:if="${activities.empty}" class="empty-state">
+        <p class="empty-text">Записи не найдены</p>
+        <p class="empty-hint">Добавьте нового пользователя с помощью формы выше</p>
+    </div>
+
+    <div th:if="${totalPages > 1}" class="pagination">
+        <div class="pagination-controls">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/user-activities(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">← Предыдущая</a>
+            <span class="pagination-info">Страница [[${currentPage + 1}]] из [[${totalPages}]]</span>
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/user-activities(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}"
+               class="pagination-btn">Следующая →</a>
+        </div>
+        <div class="info">Всего: [[${totalCount}]] записей</div>
+    </div>
+</div>
+</body>
+</html>
